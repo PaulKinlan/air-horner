@@ -566,7 +566,17 @@ test('AirHorner handles pointerup, pointerleave/mouseleave, pointercancel, blur,
     assert.equal(el.horning, false);
     assert.equal(env.createdSources.at(-1).loop, false);
 
-    // 2. pointerdown -> mouseleave stops cleanly.
+    // 1b. pointerId === 0 is respected as active pointer and secondary pointerup is ignored.
+    el.dispatchEvent({ type: 'pointerdown', pointerType: 'touch', pointerId: 0 });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(el.horning, true);
+    dom.windowTarget.dispatchEvent({ type: 'pointerup', pointerId: 2 });
+    assert.equal(el.horning, true);
+    dom.windowTarget.dispatchEvent({ type: 'pointerup', pointerId: 0 });
+    assert.equal(el.horning, false);
+    assert.equal(env.createdSources.at(-1).loop, false);
+
+    // 2. pointerdown -> mouseleave + outside pointerup must not swallow subsequent click(detail: 0).
     el.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 0, pointerId: 2 });
     await new Promise((r) => setTimeout(r, 10));
     assert.equal(el.horning, true);
@@ -574,6 +584,11 @@ test('AirHorner handles pointerup, pointerleave/mouseleave, pointercancel, blur,
     el.dispatchEvent({ type: 'mouseleave' });
     assert.equal(el.horning, false);
     assert.equal(env.createdSources.at(-1).loop, false);
+    dom.windowTarget.dispatchEvent({ type: 'pointerup', pointerId: 2 });
+    el.dispatchEvent({ type: 'click', detail: 0 });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(el.horning, true);
+    el.stop({ immediate: true });
 
     // 3. pointerdown -> pointercancel stops immediately.
     el.dispatchEvent({ type: 'pointerdown', pointerType: 'touch', pointerId: 3 });
@@ -604,7 +619,7 @@ test('AirHorner handles pointerup, pointerleave/mouseleave, pointercancel, blur,
     assert.equal(env.createdSources.at(-1).loop, false);
     assert.equal(env.createdSources.at(-1).stopped, true);
 
-    // 6. pointerdown -> pointermove with buttons === 0 stops cleanly.
+    // 6. pointerdown -> pointermove with buttons === 0 stops cleanly and allows subsequent click().
     dom.documentTarget.visibilityState = 'visible';
     dom.documentTarget.hidden = false;
     el.dispatchEvent({ type: 'pointerdown', pointerType: 'mouse', button: 0, pointerId: 6 });
@@ -613,6 +628,10 @@ test('AirHorner handles pointerup, pointerleave/mouseleave, pointercancel, blur,
     dom.windowTarget.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', buttons: 0 });
     assert.equal(el.horning, false);
     assert.equal(env.createdSources.at(-1).loop, false);
+    el.dispatchEvent({ type: 'click', detail: 0 });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(el.horning, true);
+    el.stop({ immediate: true });
 
     // 7. Keyboard Space down/up + repeat guard.
     el.dispatchEvent({ type: 'keydown', key: ' ', repeat: false });

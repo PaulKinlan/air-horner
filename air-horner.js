@@ -855,19 +855,26 @@ export class AirHorner extends BaseHTMLElement {
       if (
         e?.type === 'pointerup' &&
         this.#activePointerId !== null &&
-        e.pointerId &&
+        e.pointerId !== undefined &&
+        e.pointerId !== null &&
         e.pointerId !== this.#activePointerId
       ) {
         return;
       }
-      this.#scheduleSuppressReset();
-      this.stop({ immediate: e?.type === 'pointercancel' || e?.type === 'touchcancel' });
+      const immediate = e?.type === 'pointercancel' || e?.type === 'touchcancel';
+      if (immediate) {
+        this.#clearSuppressClick();
+      } else {
+        this.#scheduleSuppressReset();
+      }
+      this.stop({ immediate });
     };
 
     const onPointerLeave = () => {
       if (this.#interactionMode !== 'pointer') {
         return;
       }
+      this.#clearSuppressClick();
       this.stop();
     };
 
@@ -876,6 +883,7 @@ export class AirHorner extends BaseHTMLElement {
         return;
       }
       if (e.pointerType === 'mouse' && typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+        this.#clearSuppressClick();
         this.stop();
       }
     };

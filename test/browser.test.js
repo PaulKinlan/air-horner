@@ -414,7 +414,7 @@ test('headless Chrome CDP verifies rendering, styling hooks, audio state, and Is
     assert.equal(afterLeave.horning, false);
     assert.equal(afterLeave.loop, false);
 
-    // Release mouse cleanly outside before next test.
+    // Release mouse cleanly outside, then verify programmatic el.click() still works immediately.
     await client.send('Input.dispatchMouseEvent', {
       type: 'mouseReleased',
       x: 2,
@@ -422,6 +422,16 @@ test('headless Chrome CDP verifies rendering, styling hooks, audio state, and Is
       button: 'left',
       clickCount: 1,
     });
+    const countAfterLeave = await client.evaluate(`window.__hornAudioSources.length`);
+    await client.evaluate(`document.getElementById('default-horn').click()`);
+    await new Promise((r) => setTimeout(r, 60));
+    const postLeaveClick = await client.evaluate(`({
+      horning: document.getElementById('default-horn').horning,
+      sourceCount: window.__hornAudioSources.length,
+    })`);
+    assert.equal(postLeaveClick.horning, true);
+    assert.equal(postLeaveClick.sourceCount, countAfterLeave + 1);
+    await client.evaluate(`document.getElementById('default-horn').stop({ immediate: true })`);
 
     // 5. Issue #3: Click & hold then window.blur.
     await client.send('Input.dispatchMouseEvent', {
