@@ -1,0 +1,41 @@
+{
+  "name": "air-horner",
+  "version": "1.0.0",
+  "description": "A zero-dependency native Web Component (<air-horner>) that plays loopable air horn audio using Shadow DOM and the Web Audio API.",
+  "type": "module",
+  "main": "./air-horner.js",
+  "exports": {
+    ".": "./air-horner.js",
+    "./sounds/airhorn.mp3": "./sounds/airhorn.mp3"
+  },
+  "files": [
+    "air-horner.js",
+    "sounds/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check air-horner.js && node --check server.js && node --check test/unit.test.js && node --check test/browser.test.js",
+    "test:unit": "node --test test/unit.test.js",
+    "test:browser": "node --test test/browser.test.js",
+    "test": "node --test test/unit.test.js test/browser.test.js"
+  },
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "shadow-dom",
+    "web-audio",
+    "airhorn",
+    "vanilla-js"
+  ],
+  "author": "Paul Kinlan <paul.kinlan@gmail.com>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PaulKinlan/air-horner.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

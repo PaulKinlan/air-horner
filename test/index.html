@@ -1,50 +1,65 @@
-<script src="../air-horner.js"></script>
-
-<air-horner></air-horner>
-
-<style>
-#dimensions {
-  width: 200px;
-  height: 200px;
-}
-</style>
-<air-horner id="dimensions"></air-horner>
-
-<air-horner src="sounds/yo.mp3" loopStart="0.616" loopEnd="1.078"></air-horner>
-
-<air-horner id="jakehorner" src="sounds/yo.mp3" loopStart="0.616" loopEnd="1.078" style="display:block;">
- <style>
-  .head .face, .head .mouth {
-    position:absolute;
-  }
-
-  .head {
-    position: relative;
-  }
-
-  @keyframes jaking {
-    0% {
-      transform: translate(0, 8px);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air Horner Legacy Test Fixtures</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23f44336'/><circle cx='32' cy='32' r='22' fill='%23b71c1c'/><circle cx='32' cy='32' r='6' fill='%23000'/></svg>">
+  <style>
+    #dimensions {
+      width: 200px;
+      height: 200px;
     }
-    100% {
-      transform: translate(0, 12px);
-    }
-  }
 
-  #jakehorner.horning .mouth {
-    animation-name: jaking;
-    -webkit-animation-name: jaking;
-    -webkit-animation-iteration-count: infinite;
-    animation-iteration-count: infinite;
-    -webkit-animation-direction: alternate;
-    animation-direction: alternate;
-    animation-duration: 10ms;
-    animation-delay: 200ms;
-    transform: translate(0, 10px) .2s cubic-bezier(.4, 0, 1, 1);
-  }
- </style>
- <div class="head">
-  <img class="face" src="images/jakehead.png">
-  <img class="mouth" src="images/jakemouth.png">
- </div>
-</air-horner>
+    #custom-styled {
+      --air-horner-size: 120px;
+      --air-horner-outer-color: #1e88e5;
+      --air-horner-inner-color: #0d47a1;
+    }
+
+    #jakehorner .head .face,
+    #jakehorner .head .mouth {
+      position: absolute;
+    }
+
+    #jakehorner .head {
+      position: relative;
+      width: 206px;
+      height: 264px;
+    }
+
+    @keyframes jaking {
+      0% {
+        transform: translate(0, 8px);
+      }
+      100% {
+        transform: translate(0, 12px);
+      }
+    }
+
+    #jakehorner.horning .mouth {
+      animation-name: jaking;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+      animation-duration: 10ms;
+      animation-delay: 200ms;
+    }
+  </style>
+  <script type="module" src="../air-horner.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Air Horner Fixtures</h1>
+    <air-horner id="default"></air-horner>
+    <air-horner id="dimensions"></air-horner>
+    <air-horner id="custom-styled"></air-horner>
+    <air-horner id="yo" src="sounds/yo.mp3" loopStart="0.616" loopEnd="1.078"></air-horner>
+    <air-horner id="jakehorner" src="sounds/yo.mp3" loopStart="0.616" loopEnd="1.078" style="display:block; width: 206px; height: 264px;">
+      <div class="head">
+        <img class="face" src="images/jakehead.png" alt="">
+        <img class="mouth" src="images/jakemouth.png" alt="">
+      </div>
+    </air-horner>
+  </main>
+</body>
+</html>
